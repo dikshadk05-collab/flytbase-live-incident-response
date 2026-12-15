@@ -3,3 +3,7 @@ dist
 .env
 *.log
 .DS_Store
+data/incidents/
+backend/data/incidents/
+data/bugs.json
+backend/data/bugs.json

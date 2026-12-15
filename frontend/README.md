@@ -1,6 +1,6 @@
 # Frontend
 
-React 18 + Vite + Cesium single page. It only **shows** things: a live map, the video stream and drone telemetry arriving over socket.io. There is no login and there are no commands here. Adding drones, take off / land and video start / stop live in the control dashboard served by the backend at **http://localhost:4000/dashboard**.
+React 18 + Vite + Cesium single page. The cockpit shows live drone telemetry and video; its incident workspace adds shared map markers, responder locations, multi-channel chat, and field updates. Drone commands, adding drones and video controls remain in the control dashboard at **http://localhost:4000/dashboard**.
 
 ## What the page does
 
@@ -8,6 +8,11 @@ React 18 + Vite + Cesium single page. It only **shows** things: a live map, the 
 2. Subscribes to the `devices` topic (retained, replayed on subscribe) to learn which docks and drones exist, and re-subscribes automatically when drones are added or removed.
 3. Subscribes every drone to `DRONE_ATTRIBUTES` and every dock to `DOCK_ATTRIBUTES` (`{orgId}/{deviceId}/telemetry/{attribute}`).
 4. Renders: socket badge, device list, telemetry panel (with the flight status pill), Cesium map (dock + drone markers, flight track), FPV tile playing the WHEP stream announced on the `video` topic, alert toasts.
+5. Provides `/join/:token` for responder onboarding and `/incident/:id` for the shared incident map, responder list, pins/zones, location sharing, chat, and field updates.
+
+## Incident workspace
+
+The incident map accepts pins, circle zones, and polygon zones. Responders can share browser geolocation or use **Simulate Field Movement** for a moving test location. The coordination drawer contains broadcast, role-group, and direct chat plus structured field updates with optional marker links and image previews. Drone streams, video frames, and responder presence show `Live`, `Delayed`, `Stale`, `Disconnected`, or `Unavailable` freshness states. Dynamic simulator attributes and warnings appear in the incident view, and the Timeline / Catch-Up tab remains available in read-only mode with hash-chain verification status.
 
 ## Run
 

@@ -11,6 +11,8 @@ import { DeviceList } from '../components/DeviceList';
 import { SocketBadge } from '../components/SocketBadge';
 import { TelemetryPanel } from '../components/TelemetryPanel';
 import { VideoTile } from '../components/VideoTile';
+import { StartIncident } from '../components/StartIncident';
+import { QaBugSwitches } from '../components/QaBugSwitches';
 
 const CesiumMap = lazy(() => import('../components/CesiumMap').then((m) => ({ default: m.CesiumMap })));
 
@@ -42,6 +44,8 @@ export function CockpitPage() {
         <div className="brand">FlytBase Cockpit</div>
         <div className="top-right">
           <SocketBadge />
+          <StartIncident />
+          <QaBugSwitches />
           <a className="dashboard-link" href={`${config.apiUrl}/dashboard`} target="_blank" rel="noreferrer">
             Control panel →
           </a>

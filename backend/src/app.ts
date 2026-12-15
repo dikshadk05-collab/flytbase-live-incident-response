@@ -10,6 +10,11 @@ import { SimClient } from './control/sim-client.js';
 import { VideoController } from './control/video.js';
 import { RetainedStore } from './socket/retained.js';
 import { attachSocket } from './socket/server.js';
+import { IncidentStore } from './incident/store.js';
+import { BugConfig } from './incident/bugs.js';
+import { incidentRouter } from './incident/router.js';
+import { attachIncidentNamespace } from './incident/socket.js';
+import type { DeviceInfo, PublishMessage } from '@cockpit/protocol';
 
 export interface AppOptions {
   simSharedSecret: string;
@@ -20,6 +25,10 @@ export interface AppOptions {
   videoRtspInternal: string;
   videoWhepPublicUrl: string;
   videoSampleFiles: string[];
+  incidentDataDir?: string;
+  /** Where the QA bug flags are persisted. Defaults to bugs.json inside the incident data dir. */
+  bugsFile?: string | null;
+  listDevices?: () => Promise<DeviceInfo[]>;
 }
 
 const publicDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -32,6 +41,9 @@ export function createApp(opts: AppOptions) {
   const startedAt = Date.now();
   let simConnected = false;
   let faults: FaultController | undefined;
+  const incidents = new IncidentStore(opts.incidentDataDir ?? join(process.cwd(), 'data', 'incidents'));
+  const bugs = new BugConfig(opts.bugsFile === undefined ? join(incidents.dataDir, 'bugs.json') : opts.bugsFile);
+  let incidentSockets: ReturnType<typeof attachIncidentNamespace> | undefined;
 
   const hub = attachSocket(httpServer, {
     simSharedSecret: opts.simSharedSecret,
@@ -44,11 +56,14 @@ export function createApp(opts: AppOptions) {
         return { ok: false, error: (e as Error).message };
       }
     },
+    onPublish: (message: PublishMessage) => incidentSockets?.publishTelemetry(message),
     onSimStatus: (connected) => {
       simConnected = connected;
+      incidentSockets?.setSimulatorConnected(connected);
     },
     faults: () => faults,
   });
+  incidentSockets = attachIncidentNamespace(hub.io, incidents, bugs);
 
   const video = new VideoController({
     apiUrl: opts.videoApiUrl,
@@ -69,7 +84,10 @@ export function createApp(opts: AppOptions) {
   app.use(cors({ origin: opts.corsOrigin.includes('*') ? '*' : opts.corsOrigin }));
   app.use(express.json());
   app.use((req, _res, next) => {
-    if (req.method !== 'GET') console.log(`[backend] ${req.method} ${req.path} from ${req.ip} ua=${(req.get('user-agent') ?? '').slice(0, 40)} ref=${req.get('referer') ?? '-'}`);
+    if (req.method !== 'GET') {
+      const path = req.path.replace(/^\/api\/incidents\/join\/[^/]+$/, '/api/incidents/join/[token]');
+      console.log(`[backend] ${req.method} ${path} from ${req.ip} ua=${(req.get('user-agent') ?? '').slice(0, 40)} ref=${req.get('referer') ?? '-'}`);
+    }
     next();
   });
 
@@ -91,11 +109,19 @@ export function createApp(opts: AppOptions) {
     }
   });
 
+  app.use('/api/incidents', incidentRouter(
+    incidents,
+    opts.listDevices ?? (() => sim.devices()),
+    (incidentId) => incidentSockets?.closeGuests(incidentId),
+    (incidentId) => incidentSockets?.liveState(incidentId),
+    bugs,
+  ));
+
   app.use('/api/control', controlRouter(sim, video, faults));
 
   app.get('/dashboard', (_req, res) => res.sendFile(join(publicDir, 'dashboard.html')));
   app.use('/dashboard', express.static(publicDir));
   app.get('/', (_req, res) => res.redirect('/dashboard'));
 
-  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults };
+  return { app, httpServer, io: hub.io, publish: hub.publish, sim, video, retained, faults, incidents, incidentSockets, bugs };
 }

@@ -3,10 +3,11 @@ import { config } from '../config';
 export interface ApiOptions {
   method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
+  headers?: Record<string, string>;
 }
 
 export async function apiFetch<T = unknown>(path: string, opts: ApiOptions = {}): Promise<T> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...opts.headers };
   if (opts.body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(`${config.apiUrl}${path}`, {
     method: opts.method ?? 'GET',

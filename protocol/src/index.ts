@@ -217,3 +217,193 @@ export interface ActiveFault {
   until: number | null;
   value?: number;
 }
+
+export const INCIDENT_PARTICIPANT_ROLES = ['incident_commander', 'fire', 'police', 'medical', 'utility', 'observer'] as const;
+export type IncidentParticipantRole = (typeof INCIDENT_PARTICIPANT_ROLES)[number];
+
+export const INCIDENT_MARKER_CATEGORIES = ['Hazard', 'No-Go Zone', 'Staging', 'Casualty', 'Perimeter'] as const;
+export type IncidentMarkerCategory = (typeof INCIDENT_MARKER_CATEGORIES)[number];
+
+export interface IncidentCoordinate {
+  latitude: number;
+  longitude: number;
+}
+
+export type IncidentMarkerShape =
+  | { kind: 'pin'; position: IncidentCoordinate }
+  | { kind: 'circle'; center: IncidentCoordinate; radiusMeters: number }
+  | { kind: 'polygon'; points: IncidentCoordinate[] };
+
+export interface IncidentMapMarker {
+  id: string;
+  label: string;
+  category: IncidentMarkerCategory;
+  shape: IncidentMarkerShape;
+  creatorId: string;
+  creatorName: string;
+  creatorRole: IncidentParticipantRole;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IncidentParticipantLocation extends IncidentCoordinate {
+  participantId: string;
+  name: string;
+  role: IncidentParticipantRole;
+  accuracy?: number;
+  simulated: boolean;
+  ts: string;
+}
+
+export type IncidentChatChannel =
+  | { type: 'broadcast' }
+  | { type: 'role'; role: IncidentParticipantRole }
+  | { type: 'direct'; participantId: string };
+
+export interface IncidentChatMessage {
+  id: string;
+  clientEventId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: IncidentParticipantRole;
+  channel: IncidentChatChannel;
+  text: string;
+  ts: string;
+}
+
+export type IncidentFieldUpdateStatus = 'update' | 'need_assistance' | 'hazard' | 'resolved';
+
+export interface IncidentAttachment {
+  name: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
+export interface IncidentFieldUpdate {
+  id: string;
+  clientEventId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: IncidentParticipantRole;
+  status: IncidentFieldUpdateStatus;
+  text: string;
+  markerId?: string;
+  location?: IncidentCoordinate;
+  attachment?: IncidentAttachment;
+  ts: string;
+}
+
+export const INCIDENT_FRESHNESS_STATES = ['Live', 'Delayed', 'Stale', 'Disconnected', 'Unavailable'] as const;
+export type IncidentFreshness = (typeof INCIDENT_FRESHNESS_STATES)[number];
+
+export interface IncidentStreamFreshness {
+  deviceId: string;
+  attribute: string;
+  state: IncidentFreshness;
+  lastSeenAt: string | null;
+}
+
+export interface IncidentParticipantFreshness {
+  participantId: string;
+  state: IncidentFreshness;
+  lastSeenAt: string | null;
+}
+
+export interface IncidentFreshnessSnapshot {
+  telemetry: IncidentStreamFreshness[];
+  video: IncidentStreamFreshness[];
+  participants: IncidentParticipantFreshness[];
+}
+
+export interface IncidentIntegrity {
+  verified: boolean;
+  headHash: string;
+  sealed: boolean;
+}
+
+export type IncidentStatus = 'ACTIVE' | 'CLOSED';
+
+export type IncidentEventType =
+  | 'incident_created'
+  | 'participant_joined'
+  | 'participant_connected'
+  | 'participant_disconnected'
+  | 'participant_session_refreshed'
+  | 'participant_location_updated'
+  | 'drone_warning'
+  | 'marker_created'
+  | 'marker_updated'
+  | 'marker_deleted'
+  | 'chat_message'
+  | 'field_update_created'
+  | 'incident_closed';
+
+export interface IncidentEvent<TPayload extends Record<string, unknown> = Record<string, unknown>> {
+  seq: number;
+  ts: string;
+  clientEventId: string | null;
+  type: IncidentEventType;
+  payload: TPayload;
+  previousHash: string;
+  hash: string;
+}
+
+export interface IncidentParticipantSnapshot {
+  id: string;
+  name: string;
+  role: IncidentParticipantRole;
+  connected: boolean;
+  lastSeenAt?: string;
+}
+
+export interface IncidentSnapshot {
+  id: string;
+  name: string;
+  status: IncidentStatus;
+  createdAt: string;
+  startedAt: string;
+  closedAt?: string;
+  droneIds: string[];
+  participants: IncidentParticipantSnapshot[];
+  ownerParticipantId: string;
+  markers: IncidentMapMarker[];
+  locations: IncidentParticipantLocation[];
+  messages: IncidentChatMessage[];
+  fieldUpdates: IncidentFieldUpdate[];
+  lastSeq: number;
+  sealedHash?: string;
+}
+
+export interface IncidentTelemetry {
+  deviceId: string;
+  attribute: string;
+  payload: unknown;
+  freshness: IncidentFreshness;
+  ts: string;
+}
+
+/** Freshness thresholds (§8.1): < 3 s Live, 3-10 s Delayed, > 10 s Stale. */
+export const INCIDENT_LIVE_FRESHNESS_MS = 3000;
+export const INCIDENT_DELAYED_FRESHNESS_MS = 10_000;
+
+/** Runtime QA bug switches (Milestone 4). All default to false. */
+export const INCIDENT_BUG_KEYS = [
+  'BUG_DUPLICATE_JOIN',
+  'BUG_FROZEN_VIDEO_LIVE',
+  'BUG_MARKER_SYNC_DROP',
+  'BUG_CLOSED_ACCESS_LEAK',
+  'BUG_STALE_TELEMETRY_MASK',
+] as const;
+export type IncidentBugKey = (typeof INCIDENT_BUG_KEYS)[number];
+export type IncidentBugFlags = Record<IncidentBugKey, boolean>;
+
+export function defaultIncidentBugs(): IncidentBugFlags {
+  return Object.fromEntries(INCIDENT_BUG_KEYS.map((key) => [key, false])) as IncidentBugFlags;
+}
+
+export function isIncidentBugKey(value: unknown): value is IncidentBugKey {
+  return typeof value === 'string' && (INCIDENT_BUG_KEYS as readonly string[]).includes(value);
+}
+
+/** Socket event broadcast on /incident whenever the bug flags change. */
+export const INCIDENT_BUGS_EVENT = 'incident:bugs';

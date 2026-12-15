@@ -1,0 +1,402 @@
+{
+  "generatedAt": "2026-12-15T08:02:10.200Z",
+  "overall": "passed",
+  "durationSeconds": 174.5,
+  "totals": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 1,
+    "total": 13
+  },
+  "tests": [
+    {
+      "id": "5c0ff6a9f9f83975dfcf-93d9dafeeca92453bbe8",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_DUPLICATE_JOIN is caught by the suite",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "passed",
+      "durationMs": 170,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": [
+        {
+          "bug": "BUG_DUPLICATE_JOIN",
+          "status": "violated",
+          "evidence": "re-join created participant 38859abf-3a79-4009-9a58-c662ef05f140 (status 201)"
+        }
+      ]
+    },
+    {
+      "id": "5c0ff6a9f9f83975dfcf-e51986ddcde1ebb65d08",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_FROZEN_VIDEO_LIVE is caught by the suite",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "passed",
+      "durationMs": 28645,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": [
+        {
+          "bug": "BUG_FROZEN_VIDEO_LIVE",
+          "status": "violated",
+          "evidence": "video badge read Live 15 times more than 10 s after the freeze"
+        }
+      ]
+    },
+    {
+      "id": "5c0ff6a9f9f83975dfcf-76f526cbe1947c984a39",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_MARKER_SYNC_DROP is caught by the suite",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "passed",
+      "durationMs": 3098,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": [
+        {
+          "bug": "BUG_MARKER_SYNC_DROP",
+          "status": "violated",
+          "evidence": "operator did not receive marker:created within 3 s (sender got its own copy)"
+        }
+      ]
+    },
+    {
+      "id": "5c0ff6a9f9f83975dfcf-397d6f52e37cda5b90d6",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_CLOSED_ACCESS_LEAK is caught by the suite",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "passed",
+      "durationMs": 1123,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": [
+        {
+          "bug": "BUG_CLOSED_ACCESS_LEAK",
+          "status": "violated",
+          "evidence": "after close: guest socket still connected=true, new join admitted=true (status 201)"
+        }
+      ]
+    },
+    {
+      "id": "5c0ff6a9f9f83975dfcf-cbe609dcedcd03cf496e",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_STALE_TELEMETRY_MASK is caught by the suite",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "skipped",
+      "durationMs": 40,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "coverage gap: BUG_STALE_TELEMETRY_MASK needs a fault that makes telemetry Stale. Set STALE_FAULT_KIND (e.g. socket-drop) to run the calibrated probe.",
+      "detections": [
+        {
+          "bug": "BUG_STALE_TELEMETRY_MASK",
+          "status": "skipped",
+          "evidence": "coverage gap: BUG_STALE_TELEMETRY_MASK needs a fault that makes telemetry Stale. Set STALE_FAULT_KIND (e.g. socket-drop) to run the calibrated probe."
+        }
+      ]
+    },
+    {
+      "id": "5c0ff6a9f9f83975dfcf-0d7af46b1d663554593d",
+      "title": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "level": "Bug proof",
+      "file": "bug-detection.spec.ts",
+      "status": "passed",
+      "durationMs": 33133,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": [
+        {
+          "bug": "BUG_DUPLICATE_JOIN",
+          "control": true,
+          "status": "clean",
+          "evidence": "re-join returned the existing session (status 200)"
+        },
+        {
+          "bug": "BUG_FROZEN_VIDEO_LIVE",
+          "control": true,
+          "status": "clean",
+          "evidence": "frozen video left the Live state"
+        },
+        {
+          "bug": "BUG_MARKER_SYNC_DROP",
+          "control": true,
+          "status": "clean",
+          "evidence": "operator received marker:created"
+        },
+        {
+          "bug": "BUG_CLOSED_ACCESS_LEAK",
+          "control": true,
+          "status": "clean",
+          "evidence": "after close: guest socket disconnected, join rejected (status 404)"
+        },
+        {
+          "bug": "BUG_STALE_TELEMETRY_MASK",
+          "control": true,
+          "status": "skipped",
+          "evidence": "coverage gap: BUG_STALE_TELEMETRY_MASK needs a fault that makes telemetry Stale. Set STALE_FAULT_KIND (e.g. socket-drop) to run the calibrated probe."
+        }
+      ]
+    },
+    {
+      "id": "e9acc8e9544e1051b0b4-75553bdd35990cde8518",
+      "title": "chromium › level1-lifecycle.spec.ts › L1 lifecycle: operator + fire responder, presence, marker sync, chat, close, lock, reject reuse",
+      "level": "L1",
+      "file": "level1-lifecycle.spec.ts",
+      "status": "passed",
+      "durationMs": 19413,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "276e8296338ba4354ff5-925114be1d688258c2dc",
+      "title": "chromium › level2-freshness.spec.ts › L2 live: telemetry and video show Live while the drone is active",
+      "level": "L2",
+      "file": "level2-freshness.spec.ts",
+      "status": "passed",
+      "durationMs": 10509,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "276e8296338ba4354ff5-66a7e5b5306f4608538f",
+      "title": "chromium › level2-freshness.spec.ts › L2 freeze: a frozen video flips from Live to Stale or Disconnected and never stays Live",
+      "level": "L2",
+      "file": "level2-freshness.spec.ts",
+      "status": "passed",
+      "durationMs": 26509,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "276e8296338ba4354ff5-20ed391f1644ce32b510",
+      "title": "chromium › level2-freshness.spec.ts › L2 catch-up: a late joiner sees prior events, and the timeline stays readable after close",
+      "level": "L2",
+      "file": "level2-freshness.spec.ts",
+      "status": "passed",
+      "durationMs": 20649,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "49d26b332accf2e6cf6a-e3ffe05c525042d6b4fd",
+      "title": "chromium › level3-faults.spec.ts › L3 reconnect: a dropped socket resumes from its replay cursor with no duplicate events",
+      "level": "L3",
+      "file": "level3-faults.spec.ts",
+      "status": "passed",
+      "durationMs": 18006,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "49d26b332accf2e6cf6a-1f6ad52ccb51c7a09970",
+      "title": "chromium › level3-faults.spec.ts › L3 idempotent join: repeated joins return the same session and the operator sees one responder",
+      "level": "L3",
+      "file": "level3-faults.spec.ts",
+      "status": "passed",
+      "durationMs": 5209,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    },
+    {
+      "id": "49d26b332accf2e6cf6a-6c85f235541d11c9f6a9",
+      "title": "chromium › level3-faults.spec.ts › L3 edge cases: responders cannot issue drone commands, and cannot close or leak an incident",
+      "level": "L3",
+      "file": "level3-faults.spec.ts",
+      "status": "passed",
+      "durationMs": 81,
+      "error": "",
+      "screenshots": [],
+      "skipReason": "",
+      "detections": []
+    }
+  ],
+  "detections": [
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_DUPLICATE_JOIN is caught by the suite",
+      "bug": "BUG_DUPLICATE_JOIN",
+      "status": "violated",
+      "evidence": "re-join created participant 38859abf-3a79-4009-9a58-c662ef05f140 (status 201)"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_FROZEN_VIDEO_LIVE is caught by the suite",
+      "bug": "BUG_FROZEN_VIDEO_LIVE",
+      "status": "violated",
+      "evidence": "video badge read Live 15 times more than 10 s after the freeze"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_MARKER_SYNC_DROP is caught by the suite",
+      "bug": "BUG_MARKER_SYNC_DROP",
+      "status": "violated",
+      "evidence": "operator did not receive marker:created within 3 s (sender got its own copy)"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_CLOSED_ACCESS_LEAK is caught by the suite",
+      "bug": "BUG_CLOSED_ACCESS_LEAK",
+      "status": "violated",
+      "evidence": "after close: guest socket still connected=true, new join admitted=true (status 201)"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › BUG_STALE_TELEMETRY_MASK is caught by the suite",
+      "bug": "BUG_STALE_TELEMETRY_MASK",
+      "status": "skipped",
+      "evidence": "coverage gap: BUG_STALE_TELEMETRY_MASK needs a fault that makes telemetry Stale. Set STALE_FAULT_KIND (e.g. socket-drop) to run the calibrated probe."
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "bug": "BUG_DUPLICATE_JOIN",
+      "control": true,
+      "status": "clean",
+      "evidence": "re-join returned the existing session (status 200)"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "bug": "BUG_FROZEN_VIDEO_LIVE",
+      "control": true,
+      "status": "clean",
+      "evidence": "frozen video left the Live state"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "bug": "BUG_MARKER_SYNC_DROP",
+      "control": true,
+      "status": "clean",
+      "evidence": "operator received marker:created"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "bug": "BUG_CLOSED_ACCESS_LEAK",
+      "control": true,
+      "status": "clean",
+      "evidence": "after close: guest socket disconnected, join rejected (status 404)"
+    },
+    {
+      "test": "chromium › bug-detection.spec.ts › bug-detection proof › control: with every bug off, no detector fires (no false positives)",
+      "bug": "BUG_STALE_TELEMETRY_MASK",
+      "control": true,
+      "status": "skipped",
+      "evidence": "coverage gap: BUG_STALE_TELEMETRY_MASK needs a fault that makes telemetry Stale. Set STALE_FAULT_KIND (e.g. socket-drop) to run the calibrated probe."
+    }
+  ],
+  "agent": {
+    "provider": "offline",
+    "model": null,
+    "planned": false,
+    "summary": [
+      "All scheduled tests passed. There are no failures to explain."
+    ],
+    "liveState": {
+      "health": {
+        "status": "ok",
+        "simulator": "connected",
+        "video": "up",
+        "uptime": 3313
+      },
+      "bugFlags": {
+        "BUG_DUPLICATE_JOIN": false,
+        "BUG_FROZEN_VIDEO_LIVE": false,
+        "BUG_MARKER_SYNC_DROP": false,
+        "BUG_CLOSED_ACCESS_LEAK": false,
+        "BUG_STALE_TELEMETRY_MASK": false
+      },
+      "droneCount": 4,
+      "templates": [
+        "join_same_name_twice",
+        "join_blank_name",
+        "join_name_too_long",
+        "join_unknown_role",
+        "join_after_close",
+        "close_wrong_owner_key",
+        "unknown_incident_404",
+        "sealed_chain_verifies",
+        "marker_label_too_long",
+        "chat_blank_text",
+        "guest_command_rejected"
+      ]
+    },
+    "edgeCases": [
+      {
+        "name": "join_same_name_twice",
+        "expectation": "Joining twice with the same name and role returns the same participant.",
+        "status": "pass",
+        "detail": "first 201, second 200, same id true"
+      },
+      {
+        "name": "join_blank_name",
+        "expectation": "A blank name is rejected with 400.",
+        "status": "pass",
+        "detail": "status 400"
+      },
+      {
+        "name": "join_name_too_long",
+        "expectation": "A name over 80 characters is rejected with 400.",
+        "status": "pass",
+        "detail": "status 400"
+      },
+      {
+        "name": "join_unknown_role",
+        "expectation": "An unknown responder role is rejected with 400.",
+        "status": "pass",
+        "detail": "status 400"
+      },
+      {
+        "name": "join_after_close",
+        "expectation": "Joining a closed incident is rejected with 404 or 410.",
+        "status": "pass",
+        "detail": "status 404"
+      },
+      {
+        "name": "close_wrong_owner_key",
+        "expectation": "Closing with a wrong owner key is rejected with 403.",
+        "status": "pass",
+        "detail": "status 403"
+      },
+      {
+        "name": "unknown_incident_404",
+        "expectation": "An unknown incident id returns 404.",
+        "status": "pass",
+        "detail": "status 404"
+      },
+      {
+        "name": "sealed_chain_verifies",
+        "expectation": "Closing an incident seals it with an intact hash chain.",
+        "status": "pass",
+        "detail": "status 200, verified true, sealed true"
+      },
+      {
+        "name": "marker_label_too_long",
+        "expectation": "A marker label over 100 characters is rejected in the socket ack.",
+        "status": "pass",
+        "detail": "ack ok=false, error=marker label must be between 1 and 100 characters"
+      },
+      {
+        "name": "chat_blank_text",
+        "expectation": "A blank chat message is rejected in the socket ack.",
+        "status": "pass",
+        "detail": "ack ok=false, error=message must be between 1 and 4000 characters"
+      },
+      {
+        "name": "guest_command_rejected",
+        "expectation": "Drone commands from a responder are rejected in the socket ack.",
+        "status": "pass",
+        "detail": "ack ok=false, error=drone commands are not available in incident sessions"
+      }
+    ]
+  }
+}

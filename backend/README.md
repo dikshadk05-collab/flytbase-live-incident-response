@@ -6,6 +6,19 @@ Express + socket.io on port 4000. It does four things:
 2. Exposes the control API under `/api` (sim start/stop/reset, take off, land, add/remove drones, video on/off, fault injection). Most of it proxies the simulator's internal control server on port 4100.
 3. Manages one MediaMTX stream per drone through the MediaMTX API (`src/control/video.ts`).
 4. Serves the control panel at `/dashboard` (`public/dashboard.html`, plain HTML + JS, no build step).
+5. Hosts live incidents at `/api/incidents` and the authenticated `/incident` Socket.IO namespace. Event logs are append-only JSONL with a SHA-256 chain.
+
+## Incidents
+
+- `POST /api/incidents` accepts `{ droneIds }` and returns `{ id, ownerKey, inviteToken, incident }`.
+- `POST /api/incidents/join/:token` accepts `{ name, role }` and returns `{ incidentId, participantId, sessionSecret }`.
+- `GET /api/incidents/:id` requires `x-incident-owner-key`, or `x-incident-participant-id` plus `x-incident-session-secret`; it returns `{ incident, events, freshness, telemetry, integrity }`.
+- `POST /api/incidents/:id/close` accepts the owner key in `x-incident-owner-key` or `{ ownerKey }`, seals the log, invalidates the invite, and disconnects guests.
+- Socket clients connect to `/incident` with `auth: { incidentId, ownerKey }` or `{ incidentId, participantId, sessionSecret, lastSeq }`. The server emits `incident:snapshot`, replays `incident:event`, broadcasts participant presence, and sends assigned-drone data as `incident:telemetry`. Guest `command` events are rejected.
+- Active participants can send `marker:create`, `marker:update`, `marker:delete`, `chat:send`, and `field-update:create`. Each durable write requires a per-sender `clientEventId`; duplicate IDs return the original event. Location updates use `participant:location:update` and are broadcast live rather than added to the audit log.
+- Chat channels are `{ type: "broadcast" }`, `{ type: "role", role }`, and `{ type: "direct", participantId }`. Role/direct events are delivered and replayed only to their intended audience. Closed incidents reject collaboration writes.
+- Freshness is computed from server receipt times: under 3 seconds is `Live`, through 10 seconds is `Delayed`, over 10 seconds is `Stale`; a lost socket/heartbeat is `Disconnected`, and a stream with no sample is `Unavailable`. Clients report `video:liveness` with advancing media `currentTime`; repeated frame time marks video `Stale`.
+- `GET /api/incidents/:id` also returns live `{ freshness, telemetry, integrity }` alongside `{ incident, events }`. Telemetry preserves arbitrary simulator attribute names. Warning/error alerts are audit events; the timeline integrity summary reports whether the append-only hash chain verified and whether it is sealed.
 
 ## Run
 
@@ -39,6 +52,7 @@ npm run test -w backend      # vitest, tests in tests/
 | `VIDEO_API_URL` | `http://localhost:9997` | MediaMTX API |
 | `VIDEO_WHEP_PUBLIC_URL` | `http://localhost:8889` | WHEP base URL announced to browsers |
 | `VIDEO_AUTOSTART` | `true` | start a stream per drone at boot |
+| `INCIDENT_DATA_DIR` | `data/incidents` | directory containing append-only incident JSONL logs; Docker persists it in the `incident-data` volume |
 
 ## Files
 
@@ -51,6 +65,7 @@ npm run test -w backend      # vitest, tests in tests/
 | `src/control/sim-client.ts` | HTTP client for the simulator |
 | `src/control/video.ts` | MediaMTX paths and stream modes |
 | `src/control/faults.ts` | Fault windows (socket) and timers (video) |
+| `src/incident/` | JSONL store, incident API routes, and authenticated Socket.IO namespace |
 
 ## Extending
 

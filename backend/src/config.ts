@@ -16,4 +16,6 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   videoAutostart: (env.VIDEO_AUTOSTART ?? 'true') === 'true',
+  incidentDataDir: env.INCIDENT_DATA_DIR ?? 'data/incidents',
+  bugsFile: env.BUGS_FILE ?? 'data/bugs.json',
 };
